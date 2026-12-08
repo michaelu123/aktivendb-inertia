@@ -30,8 +30,10 @@ class SerienBrief extends Mailable
      */
     public function envelope(): Envelope
     {
+        $addr = new Address("aktivenmanagement@adfc-muenchen.de");
         return new Envelope(
-            from: new Address("aktivenmanagement@adfc-muenchen.de"),
+            from: $addr,
+            bcc: [$addr],
             subject: 'Aktualisierung der Mitglieder-Datenbank des ADFC München',
         );
     }

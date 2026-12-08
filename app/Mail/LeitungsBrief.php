@@ -25,8 +25,10 @@ class LeitungsBrief extends Mailable
      */
     public function envelope(): Envelope
     {
+        $addr = new Address("aktivenmanagement@adfc-muenchen.de");
         return new Envelope(
-            from: new Address("aktivenmanagement@adfc-muenchen.de"),
+            from: $addr,
+            bcc: [$addr],
             subject: 'Änderungen infolge SerienBrief-Antworten',
         );
     }

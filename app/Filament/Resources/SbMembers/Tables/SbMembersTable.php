@@ -26,48 +26,61 @@ class SbMembersTable
                 TextColumn::make('eingetragen')
                     ->label("Übernahme")
                     ->dateTime('d.m.Y H:i:s')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('first_name')
                     ->label("Vorname")
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('last_name')
                     ->label("Nachname")
                     ->sortable()
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 IconColumn::make('speicherungok')
                     ->label("Zustimmung")
                     ->sortable()
-                    ->boolean(),
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 IconColumn::make('aktiv')
                     ->label("Aktiv")
                     ->sortable()
-                    ->boolean(),
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('email_adfc')
                     ->label("ADFC Email")
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('email_private')
                     ->label("Private Email")
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('phone_primary')
                     ->label("Telefon 1")
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('phone_secondary')
                     ->label("Telefon 2")
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('address')
                     ->label("Postleitzahl")
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('adfc_id')
                     ->label("ADFC-Mitgliedsnummer")
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('gender')
                     ->label("Geschlecht")
                     ->sortable()
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('birthday')
                     ->label("Geburtsjahr")
                     ->sortable()
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('teams.name')
                     ->label("AGs/OGs")
                     ->color(function (SbMember $sbMember, $state) {
@@ -82,15 +95,17 @@ class SbMembersTable
                     })
                     ->badge()
                     ->sortable()
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextInputColumn::make('admin_comments')
                     ->label("Admin-Bemerkung")
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('created_at')
                     ->label("Eingang")
                     ->dateTime('d.m.Y H:i:s')
-                    ->sortable(),
-                // ->toggleable(isToggledHiddenByDefault: true),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('updated_at')
                     ->label("updated_at")
                     ->dateTime('d.m.Y H:i:s')

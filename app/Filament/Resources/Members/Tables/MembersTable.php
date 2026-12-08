@@ -32,8 +32,11 @@ class MembersTable
                 //     ->sortable()
                 //     ->boolean(),
                 TextColumn::make('responded_to_questionaire_at')
-                    ->sortable()
                     ->date()
+                    ->sortable(),
+                TextColumn::make('sbsent')
+                    ->label("SB gesendet")
+                    ->dateTime('d.m.Y H:i:s')
                     ->sortable(),
             ])
             ->filters([

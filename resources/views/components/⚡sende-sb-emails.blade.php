@@ -70,6 +70,7 @@ new class extends Component {
                     $anrede = "Liebe(r) " . $member->first_name . " " . $member->last_name;
                     Mail::to($recipients)->send(new SerienBrief($recordId, $anrede));
                     $this->log[] = "an '{$recipientsS}' gesendet.";
+                    $member->update(["sbsent" => now()]);
                 }
             } catch (\Exception $e) {
                 Log::error("Fehler beim Senden der Email: " . $e->getMessage());

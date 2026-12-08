@@ -44,6 +44,7 @@ class Member extends Model
         'dsgvo_signature',
         'police_certificate',
         'polcert_date',
+        'sbsent'
     ];
 
     protected $restricted = [
@@ -70,6 +71,7 @@ class Member extends Model
         'dsgvo_signature',
         'police_certificate',
         'polcert_date',
+        'sbsent'
     ];
 
     protected $dates = [

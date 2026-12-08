@@ -42,6 +42,9 @@ export default defineConfig({
         },
     },
     server: {
+        hmr: {
+            host: "aktivendb-inertia.test",
+        },
         cors: true,
         watch: {
             ignored: ["**/storage/framework/views/**"],
