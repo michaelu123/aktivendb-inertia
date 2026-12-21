@@ -37,8 +37,8 @@ new class extends Component implements HasSchemas {
                 DB, Dein Eintrag wird aber auf inaktiv gesetzt.<br><br>
 
                 <strong>Bitte klicke am Ende des Fragebogens AUF JEDEN FALL auf Abschicken</strong>, auch dann, wenn Du
-                nichts geändert hast, damit wir wissen, dass wir die aktuelle Daten von Dir haben.
-                Wenn wir von Dir keine Bestätigung erhalten, werden wir deine Daten nach einiger Zeit in der
+                nichts geändert hast, damit wir wissen, dass wir die aktuellen Daten von Dir haben.
+                Wenn wir von Dir keine Bestätigung erhalten, werden wir Deine Daten nach einiger Zeit in der
                 Datenbank und Emailverteilern etc. löschen.<br><br>
                 EOD;
     public $okR = "Bitte klicke auf Ja, wenn Du mit der Speicherung deiner Daten in unserer AktivenDB einverstanden bist. Wenn Du auf Nein klickst, <strong>klicke bitte am Ende des Formulars auf Abschicken!</strong> Sonst erfahren wir nichts von Deiner Entscheidung.";

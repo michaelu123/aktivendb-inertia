@@ -15,6 +15,7 @@ use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
 
 class SbMembersTable
@@ -49,6 +50,29 @@ class SbMembersTable
                     ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('email_adfc')
                     ->label("ADFC Email")
+                    ->getStateUsing(function (SbMember $record) {
+                        Log::info("id: " . $record->id);
+                        Log::info("mid: " . $record->member_id);
+                        Log::info("email: " . $record->email_adfc);
+                        $state = $record->email_adfc;
+                        if (empty($state)) {
+                            if (isset($record["m"])) { // caching
+                                $member = $record["m"];
+                            } else {
+                                $m = $record->member()->get();
+                                if ($m->count() == 0) {
+                                    return "deleted";
+                                }
+                                $member = $m[0];
+                                $record["m"] = $member;
+                            }
+                            // maybe the member got an ADFC email in the meantime
+                            if (isset($member->email_adfc)) {
+                                $state = $member->email_adfc;
+                            }
+                        }
+                        return $state;
+                    })
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('email_private')
@@ -91,6 +115,32 @@ class SbMembersTable
                             "add" => "success",
                             default => "gray",
                         };
+                        if ($color == "success") {
+                            if (isset($sbMember["m"])) { // caching
+                                $member = $sbMember["m"];
+                            } else {
+                                $m = $sbMember->member()->get();
+                                if ($m->count() == 0) {
+                                    return "gray";
+                                }
+                                $member = $m[0];
+                                $sbMember["m"] = $member;
+                            }
+                            if (isset($sbMember["t"])) {
+                                $mteams = $sbMember["t"];
+                            } else {
+                                $mteams = $member->teams()->get();
+                                $sbMember["t"] = $mteams;
+                            }
+                            foreach ($mteams as $mteam) {
+                                // maybe the member was added to the team in the meantime
+                                if ($mteam->name == $team->name) {
+                                    $color = "gray";
+                                    // $team->team_sbmembers->update(["aktion" => "keep"]);
+                                    break;
+                                }
+                            }
+                        }
                         return $color;
                     })
                     ->badge()
