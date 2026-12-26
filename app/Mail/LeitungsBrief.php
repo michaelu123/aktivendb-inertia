@@ -16,7 +16,7 @@ class LeitungsBrief extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public string $anrede, public array $add, public array $delete)
+    public function __construct(public string $anrede, public array $notAgreed, public array $add, public array $delete)
     {
     }
 

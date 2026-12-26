@@ -32,7 +32,7 @@ new class extends Component implements HasSchemas {
                 ändern. Teile uns bitte vor allem mit, ob Du überhaupt damit einverstanden bist, dass Deine Daten
                 gespeichert werden, und ob Du Dich (noch) als aktives Mitglied betrachtest.<br><br>
 
-                Falls Du mit der Speicherung nicht einverstanden bist, löschen wir Deine Daten. Falls Du aktuell in
+                Falls Du mit der Speicherung nicht einverstanden bist, löschen wir Deine Daten in der AktivenDB<email_adfc>. Falls Du aktuell in
                 keiner AG / OG aktiv bist und auch nicht für Einsätze zur Verfügung stehst, bleiben Deine Daten in der
                 DB, Dein Eintrag wird aber auf inaktiv gesetzt.<br><br>
 
@@ -98,6 +98,12 @@ new class extends Component implements HasSchemas {
 
             $this->h1 = $this->h1R;
             $this->p = $this->pR;
+            $adfcEmail = $member->email_adfc;
+            if (isSet($adfcEmail)) {
+                $this->p = str_replace("<email_adfc>", " und im weiteren Dein Konto " . $adfcEmail, $this->p);
+            } else {
+                $this->p = str_replace("<email_adfc>", "", $this->p);
+            }
             $this->ok = $this->okR;
             $this->agSel = $this->agSelR;
         }
@@ -224,6 +230,7 @@ new class extends Component implements HasSchemas {
             if (isset($m)) {
                 // doch schon in der AktivenDB
                 $this->member_id = $m->id;
+                $this->erstAnmeldung = false;
                 $data["aktiv"] = $m->active && count($newTeams) > 0;
                 $data["admin_comments"] = "Fälschliche Erstanmeldung";
                 $m->update($data);
@@ -233,13 +240,13 @@ new class extends Component implements HasSchemas {
             } else {
                 $data["admin_comments"] = "Erstanmeldung";
                 $data["name"] = $data["last_name"] . ", " . $data["first_name"];
-                $data["aktiv"] = 0;
+                $data["active"] = 0;
                 $m = Member::create($data);
                 $this->member_id = $m->id;
             }
         } else {
             $m = Member::find($this->member_id);
-            $data["aktiv"] = $data["aktiv"] && count($newTeams) > 0;
+            $data["active"] = $data["aktiv"] && count($newTeams) > 0;
             $m->update($data);
         }
         $data['member_id'] = $this->member_id;
@@ -257,7 +264,16 @@ new class extends Component implements HasSchemas {
             }
         }
         if (!$this->erstAnmeldung) {
-            SbMember::where("first_name", $data["first_name"])->where("last_name", $data["last_name"])->delete();
+            $dupls = SbMember::where("member_id", $this->member_id)->whereNull('eingetragen')->get();
+            foreach($dupls as $dupl) {
+                $ac = $dupl->admin_comments;
+                if (isset($ac) && !str_contains($ac, "doppelt")) {
+                    $ac = $ac . ";" . "doppelt";
+                } else {
+                    $ac = "doppelt";
+                }
+                $dupl->update(["admin_comments" => $ac]);
+            }
         }
         SbMember::create($data)->teams()->attach($teams);
         redirect()->route('sbdanke', ["idenc" => Crypt::encryptString($this->member_id)]);

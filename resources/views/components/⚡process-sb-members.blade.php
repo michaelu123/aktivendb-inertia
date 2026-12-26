@@ -42,8 +42,10 @@ new class extends Component {
             $recordId = $this->recordIds[$this->processedCount];
             $sbMember = SbMember::with('teams')->find($recordId);
             $member = Member::find($sbMember->member_id);
-
-            if ($sbMember) {
+            if (!$member) {
+                $this->log[] = "Member {$sbMember->first_name} {$sbMember->last_name} (ID: {$sbMember->id}) nicht mehr gespeichert.";
+        
+            } else if ($sbMember) {
                 $this->log[] = "Übernehme {$sbMember->first_name} {$sbMember->last_name} (ID: {$sbMember->id})...";
 
                 try {
@@ -52,8 +54,13 @@ new class extends Component {
                         Log::info("Member " . $sbMember->first_name . " " . $sbMember->last_name . ":  Team " . $team->name . " (" . $team->team_sbmembers->aktion . ")" . " Email " . $team->email);
                         $this->memberTeamAktionen->aktion($sbMember, $member, $team);
                     }
+                    if (!$sbMember->speicherungok) {
+                        $member->delete();
+                        $this->log[] = "-> '{$sbMember->first_name} {$sbMember->last_name}' aus AktivenDB gelöscht.";
+                    } else {
+                        $this->log[] = "-> '{$sbMember->first_name} {$sbMember->last_name}' erfolgreich übernommen.";
+                    }
                     $sbMember->update(["eingetragen" => now()]);
-                    $this->log[] = "-> '{$sbMember->first_name} {$sbMember->last_name}' erfolgreich übernommen.";
                 } catch (\Exception $e) {
                     Log::error("Fehler bei der Übernahme von SbMember ID {$sbMember->id}: " . $e->getMessage());
                     $this->log[] = "-> FEHLER bei der Übernahme von '{$sbMember->first_name} {$sbMember->last_name}': " . $e->getMessage();

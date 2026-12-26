@@ -13,20 +13,29 @@ use Illuminate\Support\HtmlString;
   <p>
     {{ $anrede }},<br /><br />
     Durch die Antworten auf den Serienbrief zur AktivenDB-Aktualisierung ergeben sich für Eure AG/OG diese
-    Änderungen:<br />
+    Änderungen:<br /><br />
 
+    @if (count($notAgreed) > 0)
+      Der Speicherung in der AktivenDB nicht zugestimmt haben<br />
+      {{ new HtmlString(implode("<br />\n", $notAgreed)) }}
+      <br /><br />
+    @endif
     @if (count($add) > 0)
-      In die AG eintreten möchten<br /><br />
+      In die AG eintreten möchten<br />
       {{ new HtmlString(implode("<br />\n", $add)) }}
       <br /><br />
     @endif
     @if (count($delete) > 0)
-      Aus der AG ausgetreten (d.h. in der AktivenDB aus Eurer AG entfernt) sind:<br /><br />
+      Aus der AG ausgetreten (d.h. in der AktivenDB aus Eurer AG entfernt) sind:<br />
       {{ new HtmlString(implode("<br />\n", $delete)) }}
       <br /><br />
     @endif
   </p>
   <p>Zur Erläuterung:</p>
+  <p>
+    Wenn ein Mitglied der Speicherung in der AktivenDB widerspricht, wird es aus allen AGs/OGs entfernt 
+    und der Eintrag in der AktivenDB gelöscht. Wenn es Mitglied in Eurer AG/OG war, werdet Ihr darüber informiert.
+  </p>
   <p>
     Wenn ein Mitglied das Formular zur Aktualisierung der AktivenDB ausfüllt, sind Häkchen gesetzt
     für die AGs/OGs, in denen es als Mitglied geführt wird. Löscht es eins dieser Häkchen, wird es

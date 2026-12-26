@@ -9,7 +9,7 @@ use Livewire\Wireable;
 
 class MemberTeamAktionen implements Wireable
 {
-  protected $leitungenMap = [
+  protected array $leitungenMap = [
     "AG Aktionen" => "ag-aktionen_leitung@groups.adfc-muenchen.de",
     "AG Codierung" => "ag-codierung_leitung@groups.adfc-muenchen.de",
     "AG IT" => "ag-it_leitung@groups.adfc-muenchen.de",
@@ -50,6 +50,10 @@ class MemberTeamAktionen implements Wireable
   ];
 
   /** @var array<string, array<string>> */
+  protected array $teamName2MemberNameNotAgreed = [
+  ];
+
+  /** @var array<string, array<string>> */
   protected array $teamName2MemberNameAdd = [
   ];
 
@@ -57,7 +61,16 @@ class MemberTeamAktionen implements Wireable
   protected array $teamName2MemberNameDelete = [
   ];
 
-  public function add($teamName, $memberDetails)
+  public function notAgreed(string $teamName, string $memberDetails)
+  {
+    if (isset($this->teamName2MemberNameNotAgreed[$teamName])) {
+      $this->teamName2MemberNameNotAgreed[$teamName][] = $memberDetails;
+    } else {
+      $this->teamName2MemberNameNotAgreed[$teamName] = [$memberDetails];
+    }
+  }
+
+  public function add(string $teamName, string $memberDetails)
   {
     if (isset($this->teamName2MemberNameAdd[$teamName])) {
       $this->teamName2MemberNameAdd[$teamName][] = $memberDetails;
@@ -66,7 +79,7 @@ class MemberTeamAktionen implements Wireable
     }
   }
 
-  public function delete($teamName, $memberDetails)
+  public function delete(string $teamName, string $memberDetails)
   {
     if (isset($this->teamName2MemberNameDelete[$teamName])) {
       $this->teamName2MemberNameDelete[$teamName][] = $memberDetails;
@@ -79,17 +92,19 @@ class MemberTeamAktionen implements Wireable
   {
     $tn = [];
     foreach (array_keys($this->leitungenMap) as $teamName) {
+      $notAgreed = $this->teamName2MemberNameNotAgreed[$teamName] ?? [];
       $add = $this->teamName2MemberNameAdd[$teamName] ?? [];
       $delete = $this->teamName2MemberNameDelete[$teamName] ?? [];
-      if (!empty($add) || !empty($delete)) {
+      if (!empty($notAgreed) || !empty($add) || !empty($delete)) {
         $tn[] = $teamName;
       }
     }
     return $tn;
   }
 
-  public function sendMailToTeamLeiter($teamName)
+  public function sendMailToTeamLeiter(string $teamName)
   {
+    $notAgreed = $this->teamName2MemberNameNotAgreed[$teamName] ?? [];
     $add = $this->teamName2MemberNameAdd[$teamName] ?? [];
     $delete = $this->teamName2MemberNameDelete[$teamName] ?? [];
     if (str_starts_with($teamName, "OG")) {
@@ -101,7 +116,7 @@ class MemberTeamAktionen implements Wireable
     if (null == $recipient) {
       return;
     }
-    Mail::to($recipient)->send(new LeitungsBrief($anrede, $add, $delete));
+    Mail::to($recipient)->send(new LeitungsBrief($anrede, $notAgreed, $add, $delete));
   }
 
 
@@ -117,7 +132,10 @@ class MemberTeamAktionen implements Wireable
     }
     $emails = implode(", ", $emails);
     $details = $member->first_name . " " . $member->last_name . " ( " . $emails . " )";
-    if ($aktion == "add") {
+    if (!$sbMember->speicherungok) {
+      $this->notAgreed($team->name, $details);
+      $member->teams()->detach($team->id);
+    } else if ($aktion == "add") {
       $this->add($team->name, $details);
     }
     if ($aktion == "delete") {
@@ -126,11 +144,13 @@ class MemberTeamAktionen implements Wireable
     }
   }
 
-  public function toLivewire()
+  public function toLivewire(): array
   {
+    Log::info("tolNag" . json_encode($this->teamName2MemberNameNotAgreed));
     Log::info("tolAdd" . json_encode($this->teamName2MemberNameAdd));
     Log::info("tolDel" . json_encode($this->teamName2MemberNameDelete));
     return [
+      'notAgreed' => $this->teamName2MemberNameNotAgreed,
       'add' => $this->teamName2MemberNameAdd,
       'delete' => $this->teamName2MemberNameDelete,
     ];
@@ -140,8 +160,10 @@ class MemberTeamAktionen implements Wireable
   {
     Log::info("froml" . json_encode($value));
     $instance = new static();
+    $instance->teamName2MemberNameNotAgreed = $value['notAgreed'] ?? [];
     $instance->teamName2MemberNameAdd = $value['add'] ?? [];
     $instance->teamName2MemberNameDelete = $value['delete'] ?? [];
+    Log::info("fromlNag" . json_encode($instance->teamName2MemberNameNotAgreed));
     Log::info("fromlAdd" . json_encode($instance->teamName2MemberNameAdd));
     Log::info("fromLDel" . json_encode($instance->teamName2MemberNameDelete));
     return $instance;

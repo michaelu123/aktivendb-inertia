@@ -13,9 +13,9 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
 
 class SbMembersTable
@@ -51,9 +51,6 @@ class SbMembersTable
                 TextColumn::make('email_adfc')
                     ->label("ADFC Email")
                     ->getStateUsing(function (SbMember $record) {
-                        Log::info("id: " . $record->id);
-                        Log::info("mid: " . $record->member_id);
-                        Log::info("email: " . $record->email_adfc);
                         $state = $record->email_adfc;
                         if (empty($state)) {
                             if (isset($record["m"])) { // caching
@@ -202,7 +199,14 @@ class SbMembersTable
                         ->label("Alle noch nicht übernommenen übernehmen")
                         ->icon('heroicon-o-document-plus')
                         ->modalContent(function (Action $action) {
-                            $ids = SbMember::whereNull('eingetragen')->orderBy("id")->pluck('id')->toArray();
+                            $ids = SbMember::whereNull('eingetragen')
+                                ->where(function (Builder $query) {
+                                    $query->whereNotLike("admin_comments", "%doppelt%")
+                                        ->orWhereNull("admin_comments");
+                                })
+                                ->orderBy("id")
+                                ->pluck('id')
+                                ->toArray();
                             $memberTeamAktionen = new MemberTeamAktionen();
                             $html = new HtmlString(
                                 Blade::render('@livewire("⚡process-sb-members", [
@@ -222,7 +226,7 @@ class SbMembersTable
                             return $html;
                         })
                         ->modalSubmitAction(false)
-                        ->modalCancelAction(false),
+                        ->modalCancelAction(false)
                 ],
             )
             ->defaultSort('eingetragen', 'asc');
